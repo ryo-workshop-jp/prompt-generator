@@ -1,11 +1,10 @@
 ﻿import { PromptProvider } from './context/PromptContext';
 import Layout from './components/Layout';
+import { LanguageProvider } from './i18n/LanguageContext';
 
 function App() {
   return (
-    <PromptProvider>
-      <Layout />
-    </PromptProvider>
+    <LanguageProvider><PromptProvider><Layout /></PromptProvider></LanguageProvider>
   );
 }
 

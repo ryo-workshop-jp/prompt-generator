@@ -4,6 +4,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStr
 import { CSS } from '@dnd-kit/utilities';
 import { Bars3Icon, ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { usePrompt } from '../context/usePrompt';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { FolderItem, WordItem, TemplateItem, TemplateOption, PromptFavorite, CardItem } from '../types';
 import { initialData } from '../data/initialData';
 import { COMFY_PRESET_STORAGE_KEY, COMFY_PRESET_UPDATE_EVENT, DEFAULT_COMFY_PRESET_CONFIG, readComfyPresetConfig, writeComfyPresetConfig, type ComfyPresetConfig, type ComfyQualityPreset } from '../constants/comfyPresets';
@@ -105,6 +106,7 @@ const SortableOptionRow: React.FC<{
     onValueChange: (value: string) => void;
     onDelete: () => void;
 }> = ({ option, onLabelChange, onValueChange, onDelete }) => {
+    const { t } = useLanguage();
     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: option.id });
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -117,7 +119,7 @@ const SortableOptionRow: React.FC<{
                 type="button"
                 {...attributes}
                 {...listeners}
-                title="ドラッグして並び替え"
+                title={t('ドラッグして並び替え')}
                 className="flex h-7 w-7 items-center justify-center rounded bg-slate-800 text-slate-400 hover:text-slate-200"
             >
                 <Bars3Icon className="h-4 w-4" />
@@ -139,7 +141,7 @@ const SortableOptionRow: React.FC<{
                 onClick={onDelete}
                 className="px-2 py-1 text-xs rounded bg-slate-800 text-slate-400 hover:text-rose-400"
             >
-                削除
+                {t('削除')}
             </button>
         </div>
     );
@@ -152,6 +154,7 @@ const TemplateModal: React.FC<{
     onClose: () => void;
     onSave: (template: TemplateItem) => void;
 }> = ({ template, availableFolders, defaultFolder, onClose, onSave }) => {
+    const { t } = useLanguage();
     const [name, setName] = useState(template?.name ?? '');
     const [folderId, setFolderId] = useState(template?.folderId ?? defaultFolder ?? '');
     const [options, setOptions] = useState<TemplateOption[]>(template?.options ?? []);
@@ -204,24 +207,24 @@ const TemplateModal: React.FC<{
                 </div>
                 <div className="flex flex-col gap-4 flex-1 min-h-0 overflow-y-auto pr-1">
                     <div>
-                        <label className="block text-xs text-slate-400 mb-1">装飾名</label>
+                        <label className="block text-xs text-slate-400 mb-1">{t('装飾名')}</label>
                         <input
                             type="text"
                             value={name}
                             onChange={(event) => setName(event.target.value)}
                             className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white focus:border-cyan-500 focus:outline-none"
-                            placeholder="例: カラー"
+                            placeholder={t('例: カラー')}
                         />
                     </div>
                     <div>
-                        <label className="block text-xs text-slate-400 mb-1">フォルダ（任意）</label>
+                        <label className="block text-xs text-slate-400 mb-1">{t('フォルダ（任意）')}</label>
                         <input
                             list="template-folder-options"
                             type="text"
                             value={folderId}
                             onChange={(event) => setFolderId(event.target.value)}
                             className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white focus:border-cyan-500 focus:outline-none"
-                            placeholder="例: 髪の特徴"
+                            placeholder={t('例: 髪の特徴')}
                         />
                         <datalist id="template-folder-options">
                             {availableFolders.map(folder => (
@@ -236,7 +239,7 @@ const TemplateModal: React.FC<{
                             onChange={(event) => setAllowFree(event.target.checked)}
                             className="rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-cyan-500/50"
                         />
-                        <span className="text-sm text-slate-300">自由入力を許可</span>
+                        <span className="text-sm text-slate-300">{t('自由入力を許可')}</span>
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -245,43 +248,43 @@ const TemplateModal: React.FC<{
                             onChange={(event) => setSpaceEnabled(event.target.checked)}
                             className="rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-cyan-500/50"
                         />
-                        <span className="text-sm text-slate-300">装飾とプロンプトの間にスペースを入れる</span>
+                        <span className="text-sm text-slate-300">{t('装飾とプロンプトの間にスペースを入れる')}</span>
                     </label>
                     <label className="block text-xs text-slate-400">
-                        挿入位置
+                        {t('挿入位置')}
                         <select
                             value={position ?? 'before'}
                             onChange={(event) => setPosition(event.target.value as TemplateItem['position'])}
                             className="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
                         >
-                            <option value="before">前方</option>
-                            <option value="after">後方</option>
+                            <option value="before">{t('前方')}</option>
+                            <option value="after">{t('後方')}</option>
                         </select>
                     </label>
                     <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-bold text-slate-200">候補</span>
+                            <span className="text-sm font-bold text-slate-200">{t('候補')}</span>
                             <div className="flex items-center gap-2">
                                 <input
                                     type="text"
                                     value={newLabel}
                                     onChange={(event) => setNewLabel(event.target.value)}
                                     className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white focus:border-cyan-500 focus:outline-none"
-                                    placeholder="表示名"
+                                    placeholder={t('表示名')}
                                 />
                                 <input
                                     type="text"
                                     value={newValue}
                                     onChange={(event) => setNewValue(event.target.value)}
                                     className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white focus:border-cyan-500 focus:outline-none"
-                                    placeholder="生成プロンプト（省略可）"
+                                    placeholder={t('生成プロンプト（省略可）')}
                                 />
                                 <button
                                     type="button"
                                     onClick={handleAddOption}
                                     className="px-2 py-1 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                                 >
-                                    追加
+                                    {t('追加')}
                                 </button>
                             </div>
                         </div>
@@ -303,7 +306,7 @@ const TemplateModal: React.FC<{
                             >
                                 <div className="max-h-40 overflow-y-auto custom-scrollbar flex flex-col gap-2">
                                     {options.length === 0 && (
-                                        <div className="text-xs text-slate-500">候補がまだありません。</div>
+                                        <div className="text-xs text-slate-500">{t('候補がまだありません。')}</div>
                                     )}
                                     {options.map(option => (
                                         <SortableOptionRow
@@ -355,6 +358,7 @@ const SortableTemplateRow: React.FC<{
     onEdit: () => void;
     onDelete: () => void;
 }> = ({ template, onEdit, onDelete }) => {
+    const { t } = useLanguage();
     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: template.id });
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -368,7 +372,7 @@ const SortableTemplateRow: React.FC<{
                     type="button"
                     {...attributes}
                     {...listeners}
-                    title="ドラッグして並び替え"
+                    title={t('ドラッグして並び替え')}
                     className="flex h-7 w-7 items-center justify-center rounded bg-slate-800 text-slate-400 hover:text-slate-200"
                 >
                     <Bars3Icon className="h-4 w-4" />
@@ -390,14 +394,14 @@ const SortableTemplateRow: React.FC<{
                     onClick={onEdit}
                     className="px-2 py-1 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                 >
-                    編集
+                    {t('編集')}
                 </button>
                 <button
                     type="button"
                     onClick={onDelete}
                     className="px-2 py-1 text-xs rounded bg-slate-800 text-slate-400 hover:text-rose-400"
                 >
-                    削除
+                    {t('削除')}
                 </button>
             </div>
         </div>
@@ -405,6 +409,7 @@ const SortableTemplateRow: React.FC<{
 };
 
 const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
+    const { language, setLanguage, t } = useLanguage();
     const { folders, words, cards, templates, favorites, qualityTemplates, setData, addTemplate, updateTemplate, removeTemplate, setFavoritesData, setQualityTemplatesData, nsfwEnabled, showDescendantWords, autoNsfwOn, collapseInactiveFolders, toggleNsfw, toggleShowDescendantWords, toggleAutoNsfwOn, toggleCollapseInactiveFolders } = usePrompt();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [editingTemplate, setEditingTemplate] = useState<TemplateItem | null>(null);
@@ -735,7 +740,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
 
     const handleExportSelectedCards = () => {
         if (selectedCardFolderExportIds.length === 0 && selectedCardExportIds.length === 0) {
-            alert('Exportするデッキを選択してください。');
+            alert(t('Exportするデッキを選択してください。'));
             return;
         }
         const isRootSelected = selectedCardFolderExportIds.includes('root');
@@ -778,7 +783,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
 
     const handleExportSelectedTemplates = () => {
         if (selectedTemplateExportIds.length === 0) {
-            alert('Exportする装飾を選択してください。');
+            alert(t('Exportする装飾を選択してください。'));
             return;
         }
         const selected = templates.filter(template => selectedTemplateExportIds.includes(template.id));
@@ -787,7 +792,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
 
     const handleExportSelectedWords = () => {
         if (selectedFolderExportIds.length === 0 && selectedWordExportIds.length === 0) {
-            alert('Exportするカードを選択してください。');
+            alert(t('Exportするカードを選択してください。'));
             return;
         }
         const isRootSelected = selectedFolderExportIds.includes('root');
@@ -818,7 +823,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
 
     const handleExportSelectedFavorites = () => {
         if (selectedFavoriteExportIds.length === 0) {
-            alert('Exportするお気に入りを選択してください。');
+            alert(t('Exportするお気に入りを選択してください。'));
             return;
         }
         const selected = favorites.filter(fav => selectedFavoriteExportIds.includes(fav.id));
@@ -827,7 +832,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
 
     const handleExportSelectedQuality = () => {
         if (selectedQualityExportIds.length === 0) {
-            alert('Exportする品質テンプレートを選択してください。');
+            alert(t('Exportする品質テンプレートを選択してください。'));
             return;
         }
         const selected = qualityTemplates.filter(template => selectedQualityExportIds.includes(template.id));
@@ -968,13 +973,13 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                 const nextFolders = asArray(parsedRecord.folders) as FolderItem[] | null;
                 const nextWords = asArray(parsedRecord.words) as WordItem[] | null;
                 if (!nextFolders || !nextWords) {
-                    alert('JSON形式が正しくありません。{ folders: [], words: [] } が必要です。');
+                    alert(t('JSON形式が正しくありません。{ folders: [], words: [] } が必要です。'));
                     return;
                 }
                 const nextTemplates = (asArray(parsedRecord.templates) ?? []) as TemplateItem[];
                 const nextFavorites = (asArray(parsedRecord.favorites) ?? []) as PromptFavorite[];
                 const nextQuality = (asArray(parsedRecord.qualityTemplates) ?? []) as PromptFavorite[];
-                if (!confirm('Importすると現在のデータが上書きされます。続行しますか？')) return;
+                if (!confirm(t('Importすると現在のデータが上書きされます。続行しますか？'))) return;
                 setData({ folders: nextFolders, words: nextWords, templates: nextTemplates, cards: Array.isArray(parsedRecord.cards) ? parsedRecord.cards as CardItem[] : [] });
                 setFavoritesData(nextFavorites);
                 setQualityTemplatesData(nextQuality);
@@ -982,14 +987,14 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                     writeComfyPresetConfig(parsedRecord.comfyPresets as Record<ComfyQualityPreset, ComfyPresetConfig>);
                     setComfyPresetConfig(readComfyPresetConfig());
                 }
-                alert('Importが完了しました。');
+                alert(t('Importが完了しました。'));
                 return;
             }
             if (importMode === 'words') {
                 const nextFolders = asArray(parsedRecord.folders) as FolderItem[] | null;
                 const nextWords = asArray(parsedRecord.words) as WordItem[] | null;
                 if (!nextFolders || !nextWords) {
-                    alert('JSON形式が正しくありません。{ folders: [], words: [] } が必要です。');
+                    alert(t('JSON形式が正しくありません。{ folders: [], words: [] } が必要です。'));
                     return;
                 }
                 setPendingWordsImport({ folders: nextFolders, words: nextWords });
@@ -998,50 +1003,50 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
             if (importMode === 'cards') {
                 const nextCards = (asArray(parsedRecord.cards) ?? asArray(parsed)) as CardItem[] | null;
                 if (!nextCards) {
-                    alert('JSON形式が正しくありません。{ cards: [] } が必要です。');
+                    alert(t('JSON形式が正しくありません。{ cards: [] } が必要です。'));
                     return;
                 }
-                if (!confirm('Importすると現在のデッキが上書きされます。続行しますか？')) return;
+                if (!confirm(t('Importすると現在のデッキが上書きされます。続行しますか？'))) return;
                 setData({ folders, words, templates, cards: nextCards });
-                alert('Importが完了しました。');
+                alert(t('Importが完了しました。'));
                 return;
             }
             if (importMode === 'favorites') {
                 const nextFavorites = (asArray(parsedRecord.favorites) ?? asArray(parsed)) as PromptFavorite[] | null;
                 if (!nextFavorites) {
-                    alert('JSON形式が正しくありません。{ favorites: [] } が必要です。');
+                    alert(t('JSON形式が正しくありません。{ favorites: [] } が必要です。'));
                     return;
                 }
-                if (!confirm('Importすると現在のお気に入りが上書きされます。続行しますか？')) return;
+                if (!confirm(t('Importすると現在のお気に入りが上書きされます。続行しますか？'))) return;
                 setFavoritesData(nextFavorites);
-                alert('Importが完了しました。');
+                alert(t('Importが完了しました。'));
                 return;
             }
             if (importMode === 'quality') {
                 const nextQuality = (asArray(parsedRecord.qualityTemplates) ?? asArray(parsed)) as PromptFavorite[] | null;
                 if (!nextQuality) {
-                    alert('JSON形式が正しくありません。{ qualityTemplates: [] } が必要です。');
+                    alert(t('JSON形式が正しくありません。{ qualityTemplates: [] } が必要です。'));
                     return;
                 }
-                if (!confirm('Importすると現在の品質テンプレートが上書きされます。続行しますか？')) return;
+                if (!confirm(t('Importすると現在の品質テンプレートが上書きされます。続行しますか？'))) return;
                 setQualityTemplatesData(nextQuality);
-                alert('Importが完了しました。');
+                alert(t('Importが完了しました。'));
                 return;
             }
             if (importMode === 'templates') {
                 const nextTemplates = (asArray(parsedRecord.templates) ?? asArray(parsed)) as TemplateItem[] | null;
                 if (!nextTemplates) {
-                    alert('JSON形式が正しくありません。{ templates: [] } が必要です。');
+                    alert(t('JSON形式が正しくありません。{ templates: [] } が必要です。'));
                     return;
                 }
-                if (!confirm('Importすると現在の装飾が上書きされます。続行しますか？')) return;
+                if (!confirm(t('Importすると現在の装飾が上書きされます。続行しますか？'))) return;
                 setData({ folders, words, templates: nextTemplates, cards });
-                alert('Importが完了しました。');
+                alert(t('Importが完了しました。'));
                 return;
             }
         } catch (error) {
             console.error('Failed to import data', error);
-            alert('JSONファイルの読み込みに失敗しました。');
+            alert(t('JSONファイルの読み込みに失敗しました。'));
         } finally {
             if (event.target) event.target.value = '';
             setImportMode(null);
@@ -1052,7 +1057,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
         if (!pendingWordsImport) return;
         setData({ folders: pendingWordsImport.folders, words: pendingWordsImport.words, templates, cards });
         setPendingWordsImport(null);
-        alert('Importが完了しました。');
+        alert(t('Importが完了しました。'));
     };
 
     const applyWordsAdd = () => {
@@ -1076,7 +1081,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
         }
         setData({ folders: mergedFolders, words: mergedWords, templates, cards });
         setPendingWordsImport(null);
-        alert('Importが完了しました。');
+        alert(t('Importが完了しました。'));
     };
 
     const handleToggleNsfw = () => {
@@ -1168,11 +1173,11 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
     };
 
     const handleRemoveComfyPreset = (presetKey: ComfyQualityPreset) => {
-        if (!confirm('このプリセットを削除しますか？')) return;
+        if (!confirm(t('このプリセットを削除しますか？'))) return;
         const current = comfyPresetConfigRef.current;
         const entries = Object.entries(current);
         if (entries.length <= 1) {
-            alert('プリセットは最低1つ必要です。');
+            alert(t('プリセットは最低1つ必要です。'));
             return;
         }
         if (!current[presetKey]) return;
@@ -1182,7 +1187,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
     };
 
     const handleResetComfyPresets = () => {
-        if (!confirm('Comfyプリセットを初期値に戻しますか？')) return;
+        if (!confirm(t('Comfyプリセットを初期値に戻しますか？'))) return;
         writeComfyPresetConfig(DEFAULT_COMFY_PRESET_CONFIG);
         setComfyPresetConfig(readComfyPresetConfig());
     };
@@ -1234,7 +1239,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
         <div className="fixed inset-0 z-[100] pointer-events-auto flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <div className="bg-slate-900 border border-slate-700 w-full max-w-2xl h-[80vh] rounded-2xl shadow-2xl flex flex-col">
                 <div className="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-950 rounded-t-2xl">
-                    <h2 className="text-xl font-bold text-white">設定</h2>
+                    <h2 className="text-xl font-bold text-white">{t('設定')}</h2>
                     <button onClick={onClose} className="text-slate-400 hover:text-white text-xl">&times;</button>
                 </div>
 
@@ -1249,7 +1254,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     : 'text-slate-500 hover:text-slate-200'
                                     }`}
                             >
-                                全体の設定
+                                {t('全体の設定')}
                             </button>
                             <button
                                 type="button"
@@ -1259,7 +1264,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     : 'text-slate-500 hover:text-slate-200'
                                     }`}
                             >
-                                カードデータのExport/Import
+                                {t('カードデータのExport/Import')}
                             </button>
                             <button
                                 type="button"
@@ -1269,7 +1274,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     : 'text-slate-500 hover:text-slate-200'
                                     }`}
                             >
-                                装飾の設定
+                                {t('装飾の設定')}
                             </button>
                             <button
                                 type="button"
@@ -1287,11 +1292,20 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                         {activeTab === 'general' && (
                             <div className="flex flex-col gap-4">
                                 <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
-                                    <h3 className="text-lg font-bold text-white mb-2">全体設定</h3>
+                                    <label htmlFor="display-language" className="block text-sm font-bold text-slate-200">{t('言語')}</label>
+                                    <p className="text-xs text-slate-400 mt-1 mb-2">{t('表示言語を選択します。')}</p>
+                                    <select id="display-language" value={language} onChange={event => setLanguage(event.target.value === 'ko' ? 'ko' : 'ja')}
+                                        className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-white">
+                                        <option value="ja">日本語</option>
+                                        <option value="ko">한국어</option>
+                                    </select>
+                                </div>
+                                <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                                    <h3 className="text-lg font-bold text-white mb-2">{t('全体設定')}</h3>
                                     <div className="flex items-center justify-between">
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-bold text-slate-200">NSFWコンテンツ</span>
-                                            <span className="text-xs text-slate-500">NSFWのフォルダ・カードを全体で有効/無効にします。</span>
+                                            <span className="text-sm font-bold text-slate-200">{t('NSFWコンテンツ')}</span>
+                                            <span className="text-xs text-slate-500">{t('NSFWのフォルダ・カードを全体で有効/無効にします。')}</span>
                                         </div>
                                         <button
                                             onClick={handleToggleNsfw}
@@ -1307,8 +1321,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     {nsfwEnabled && (
                                         <div className="flex items-center justify-between mt-4">
                                             <div className="flex flex-col">
-                                                <span className="text-sm font-bold text-slate-200">NSFW ON時に自動でNSFWを追加</span>
-                                                <span className="text-xs text-slate-500">NSFW表示がONのとき自動で追加します。</span>
+                                                <span className="text-sm font-bold text-slate-200">{t('NSFW ON時に自動でNSFWを追加')}</span>
+                                                <span className="text-xs text-slate-500">{t('NSFW表示がONのとき自動で追加します。')}</span>
                                             </div>
                                             <button
                                                 onClick={toggleAutoNsfwOn}
@@ -1324,8 +1338,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     )}
                                     <div className="flex items-center justify-between mt-4">
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-bold text-slate-200">下層フォルダのカードを表示</span>
-                                            <span className="text-xs text-slate-500">選択中フォルダ配下のカードをまとめて表示します。</span>
+                                            <span className="text-sm font-bold text-slate-200">{t('下層フォルダのカードを表示')}</span>
+                                            <span className="text-xs text-slate-500">{t('選択中フォルダ配下のカードをまとめて表示します。')}</span>
                                         </div>
                                         <button
                                             onClick={toggleShowDescendantWords}
@@ -1340,8 +1354,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     </div>
                                     <div className="flex items-center justify-between mt-4">
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-bold text-slate-200">フォルダは選択中のみ展開</span>
-                                            <span className="text-xs text-slate-500">オフの場合は展開状態を保持します。</span>
+                                            <span className="text-sm font-bold text-slate-200">{t('フォルダは選択中のみ展開')}</span>
+                                            <span className="text-xs text-slate-500">{t('オフの場合は展開状態を保持します。')}</span>
                                         </div>
                                         <button
                                             onClick={toggleCollapseInactiveFolders}
@@ -1356,8 +1370,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     </div>
                                     <div className="flex items-center justify-between mt-4">
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-bold text-slate-200">チップのステッパー表示</span>
-                                            <span className="text-xs text-slate-500">チップ内に固定するか、上に表示するか選択します。</span>
+                                            <span className="text-sm font-bold text-slate-200">{t('チップのステッパー表示')}</span>
+                                            <span className="text-xs text-slate-500">{t('チップ内に固定するか、上に表示するか選択します。')}</span>
                                         </div>
                                         <div className="inline-flex rounded-lg border border-slate-700 bg-slate-900/60 p-0.5 text-xs">
                                             <button
@@ -1368,7 +1382,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                     : 'text-slate-400 hover:text-slate-200'
                                                     }`}
                                             >
-                                                チップ内
+                                                {t('チップ内')}
                                             </button>
                                             <button
                                                 type="button"
@@ -1378,14 +1392,14 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                     : 'text-slate-400 hover:text-slate-200'
                                                     }`}
                                             >
-                                                チップ上
+                                                {t('チップ上')}
                                             </button>
                                         </div>
                                     </div>
                                     <div className="flex items-center justify-between mt-4">
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-bold text-slate-200">ポジ・ネガを同時コピー</span>
-                                            <span className="text-xs text-slate-500">両方を1つのテキストでコピーするボタンを表示します。</span>
+                                            <span className="text-sm font-bold text-slate-200">{t('ポジ・ネガを同時コピー')}</span>
+                                            <span className="text-xs text-slate-500">{t('両方を1つのテキストでコピーするボタンを表示します。')}</span>
                                         </div>
                                         <button
                                             type="button"
@@ -1401,8 +1415,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     </div>
                                     <div className="flex items-center justify-between mt-4">
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-bold text-slate-200">フォルダパス表示（root含む）</span>
-                                            <span className="text-xs text-slate-500">デッキやカードの下にフォルダパスを表示します。</span>
+                                            <span className="text-sm font-bold text-slate-200">{t('フォルダパス表示（root含む）')}</span>
+                                            <span className="text-xs text-slate-500">{t('デッキやカードの下にフォルダパスを表示します。')}</span>
                                         </div>
                                         <button
                                             type="button"
@@ -1433,31 +1447,31 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     </div>
                                 </div>
                                 <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
-                                    <h3 className="text-lg font-bold text-white mb-2">初期化・消去</h3>
+                                    <h3 className="text-lg font-bold text-white mb-2">{t('初期化・消去')}</h3>
                                     <div className="flex flex-col gap-3">
                                         <button
                                             type="button"
                                             onClick={() => openResetModal('resetWords')}
                                             className="text-left px-3 py-2 rounded-lg bg-slate-900/60 border border-slate-700 text-slate-200 hover:border-cyan-500/40 hover:bg-slate-900"
                                         >
-                                            <div className="text-sm font-bold">カードの初期化</div>
-                                            <div className="text-xs text-slate-500">初期のカードデータに戻します。</div>
+                                            <div className="text-sm font-bold">{t('カードの初期化')}</div>
+                                            <div className="text-xs text-slate-500">{t('初期のカードデータに戻します。')}</div>
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => openResetModal('clearWords')}
                                             className="text-left px-3 py-2 rounded-lg bg-slate-900/60 border border-slate-700 text-slate-200 hover:border-rose-500/40 hover:bg-slate-900"
                                         >
-                                            <div className="text-sm font-bold">カードの全データ消去</div>
-                                            <div className="text-xs text-slate-500">フォルダとカードをすべて消去します。</div>
+                                            <div className="text-sm font-bold">{t('カードの全データ消去')}</div>
+                                            <div className="text-xs text-slate-500">{t('フォルダとカードをすべて消去します。')}</div>
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => openResetModal('clearExtras')}
                                             className="text-left px-3 py-2 rounded-lg bg-slate-900/60 border border-slate-700 text-slate-200 hover:border-rose-500/40 hover:bg-slate-900"
                                         >
-                                            <div className="text-sm font-bold">お気に入り・品質テンプレート・装飾の全データ消去</div>
-                                            <div className="text-xs text-slate-500">お気に入り・品質テンプレート・装飾データを消去します。</div>
+                                            <div className="text-sm font-bold">{t('お気に入り・品質テンプレート・装飾の全データ消去')}</div>
+                                            <div className="text-xs text-slate-500">{t('お気に入り・品質テンプレート・装飾データを消去します。')}</div>
                                         </button>
                                     </div>
                                 </div>
@@ -1468,8 +1482,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
-                                            <div className="text-sm font-bold text-slate-200">全データ</div>
-                                            <div className="text-xs text-slate-500">カード・お気に入り・品質テンプレート・装飾・Comfyプリセットの全データ</div>
+                                            <div className="text-sm font-bold text-slate-200">{t('全データ')}</div>
+                                            <div className="text-xs text-slate-500">{t('カード・お気に入り・品質テンプレート・装飾・Comfyプリセットの全データ')}</div>
                                         </div>
                                         <div className="flex gap-2">
                                             <button
@@ -1490,8 +1504,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
-                                            <div className="text-sm font-bold text-slate-200">カードデータのみ</div>
-                                            <div className="text-xs text-slate-500">フォルダとカードのデータ</div>
+                                            <div className="text-sm font-bold text-slate-200">{t('カードデータのみ')}</div>
+                                            <div className="text-xs text-slate-500">{t('フォルダとカードのデータ')}</div>
                                         </div>
                                         <div className="flex gap-2">
                                             <button
@@ -1505,7 +1519,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                 onClick={() => setIsWordExportPickerOpen(true)}
                                                 className="px-3 py-1.5 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                                             >
-                                                選択してExport
+                                                {t('選択してExport')}
                                             </button>
                                             <button
                                                 onClick={() => requestImport('words')}
@@ -1519,8 +1533,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
-                                            <div className="text-sm font-bold text-slate-200">デッキデータのみ</div>
-                                            <div className="text-xs text-slate-500">デッキのデータ</div>
+                                            <div className="text-sm font-bold text-slate-200">{t('デッキデータのみ')}</div>
+                                            <div className="text-xs text-slate-500">{t('デッキのデータ')}</div>
                                         </div>
                                         <div className="flex gap-2">
                                             <button
@@ -1534,7 +1548,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                 onClick={() => setIsCardExportPickerOpen(true)}
                                                 className="px-3 py-1.5 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                                             >
-                                                選択してExport
+                                                {t('選択してExport')}
                                             </button>
                                             <button
                                                 onClick={() => requestImport('cards')}
@@ -1548,8 +1562,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
-                                            <div className="text-sm font-bold text-slate-200">お気に入りのみ</div>
-                                            <div className="text-xs text-slate-500">お気に入りプロンプトのデータ</div>
+                                            <div className="text-sm font-bold text-slate-200">{t('お気に入りのみ')}</div>
+                                            <div className="text-xs text-slate-500">{t('お気に入りプロンプトのデータ')}</div>
                                         </div>
                                         <div className="flex gap-2">
                                             <button
@@ -1563,7 +1577,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                 onClick={() => setIsFavoriteExportPickerOpen(true)}
                                                 className="px-3 py-1.5 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                                             >
-                                                選択してExport
+                                                {t('選択してExport')}
                                             </button>
                                             <button
                                                 onClick={() => requestImport('favorites')}
@@ -1577,8 +1591,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
-                                            <div className="text-sm font-bold text-slate-200">品質テンプレートのみ</div>
-                                            <div className="text-xs text-slate-500">品質テンプレートのデータ</div>
+                                            <div className="text-sm font-bold text-slate-200">{t('品質テンプレートのみ')}</div>
+                                            <div className="text-xs text-slate-500">{t('品質テンプレートのデータ')}</div>
                                         </div>
                                         <div className="flex gap-2">
                                             <button
@@ -1592,7 +1606,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                 onClick={() => setIsQualityExportPickerOpen(true)}
                                                 className="px-3 py-1.5 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                                             >
-                                                選択してExport
+                                                {t('選択してExport')}
                                             </button>
                                             <button
                                                 onClick={() => requestImport('quality')}
@@ -1606,8 +1620,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                                     <div className="flex items-center justify-between gap-4">
                                         <div>
-                                            <div className="text-sm font-bold text-slate-200">装飾データのみ</div>
-                                            <div className="text-xs text-slate-500">装飾テンプレートのデータ</div>
+                                            <div className="text-sm font-bold text-slate-200">{t('装飾データのみ')}</div>
+                                            <div className="text-xs text-slate-500">{t('装飾テンプレートのデータ')}</div>
                                         </div>
                                         <div className="flex gap-2">
                                             <button
@@ -1621,7 +1635,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                 onClick={() => setIsTemplateExportPickerOpen(true)}
                                                 className="px-3 py-1.5 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                                             >
-                                                選択してExport
+                                                {t('選択してExport')}
                                             </button>
                                             <button
                                                 onClick={() => requestImport('templates')}
@@ -1646,8 +1660,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                         <div>
-                                            <div className="text-sm font-bold text-slate-200">ComfyUI 指示JSON 出力設定</div>
-                                            <div className="text-xs text-slate-500">プリセットの追加・削除・名称/説明編集ができます。変更は即時反映されます。</div>
+                                            <div className="text-sm font-bold text-slate-200">{t('ComfyUI 指示JSON 出力設定')}</div>
+                                            <div className="text-xs text-slate-500">{t('プリセットの追加・削除・名称/説明編集ができます。変更は即時反映されます。')}</div>
                                         </div>
                                         <div className="flex gap-2">
                                             <button
@@ -1655,21 +1669,21 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                 onClick={handleAddComfyPreset}
                                                 className="px-3 py-1.5 text-xs rounded bg-cyan-700 text-white hover:bg-cyan-600"
                                             >
-                                                プリセット追加
+                                                {t('プリセット追加')}
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={handleResetComfyPresets}
                                                 className="px-3 py-1.5 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                                             >
-                                                初期値に戻す
+                                                {t('初期値に戻す')}
                                             </button>
                                         </div>
                                     </div>
                                     <div className="flex items-center justify-between mt-4">
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-bold text-slate-200">ComfyUI指示JSON出力を表示</span>
-                                            <span className="text-xs text-slate-500">PromptOutputのComfy指示JSONボタンとモーダル表示を切り替えます。</span>
+                                            <span className="text-sm font-bold text-slate-200">{t('ComfyUI指示JSON出力を表示')}</span>
+                                            <span className="text-xs text-slate-500">{t('PromptOutputのComfy指示JSONボタンとモーダル表示を切り替えます。')}</span>
                                         </div>
                                         <button
                                             type="button"
@@ -1691,7 +1705,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                 onClick={() => handleRemoveComfyPreset(key)}
                                                 className="px-2 py-1 text-xs rounded bg-rose-900/50 text-rose-200 hover:bg-rose-800/60"
                                             >
-                                                消去
+                                                {t('消去')}
                                             </button>
                                         </div>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
@@ -1792,7 +1806,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                         {activeTab === 'templates' && (
                             <div className="bg-slate-800 p-4 rounded-xl border border-slate-700">
                                 <div className="flex items-center justify-between mb-3">
-                                    <h3 className="text-lg font-bold text-white">装飾</h3>
+                                    <h3 className="text-lg font-bold text-white">{t('装飾')}</h3>
                                     <button
                                         onClick={() => {
                                             setEditingTemplate(null);
@@ -1800,7 +1814,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                         }}
                                         className="px-3 py-1.5 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                                     >
-                                        追加
+                                        {t('追加')}
                                     </button>
                                 </div>
                                 <div className="mb-3 grid grid-cols-1 md:grid-cols-[1fr,220px] gap-2">
@@ -1817,7 +1831,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                             onClick={handleAddTemplateFolder}
                                             className="px-3 py-2 text-xs rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
                                         >
-                                            フォルダ追加
+                                            {t('フォルダ追加')}
                                         </button>
                                     </div>
                                     <select
@@ -1825,8 +1839,8 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                         onChange={(event) => setTemplateFolderFilter(event.target.value)}
                                         className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
                                     >
-                                        <option value="all">すべて表示</option>
-                                        <option value="__none__">未分類</option>
+                                        <option value="all">{t('すべて表示')}</option>
+                                        <option value="__none__">{t('未分類')}</option>
                                         {templateFolderOptions.map(folder => (
                                             <option key={folder} value={folder}>{folder}</option>
                                         ))}
@@ -1854,7 +1868,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     >
                                         <div className="flex flex-col gap-2">
                                             {filteredTemplates.length === 0 && (
-                                                <div className="text-xs text-slate-500">装飾がありません。</div>
+                                                <div className="text-xs text-slate-500">{t('装飾がありません。')}</div>
                                             )}
                                             {filteredTemplates.map(template => (
                                                 <SortableTemplateRow
@@ -1865,7 +1879,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                         setIsTemplateModalOpen(true);
                                                     }}
                                                     onDelete={() => {
-                                                        if (!confirm('この装飾を削除します。紐付いたカードは通常カードに戻ります。よろしいですか？')) return;
+                                                        if (!confirm(t('この装飾を削除します。紐付いたカードは通常カードに戻ります。よろしいですか？'))) return;
                                                         removeTemplate(template.id);
                                                     }}
                                                 />
@@ -1882,7 +1896,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                         onClick={onClose}
                         className="px-3 py-1.5 text-xs rounded bg-slate-800 text-slate-400 hover:bg-slate-700"
                     >
-                        閉じる
+                        {t('閉じる')}
                     </button>
                 </div>
             </div>
@@ -1890,7 +1904,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                 <div className="fixed inset-0 z-[110] pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
                     <div className="bg-slate-900 border border-slate-700 p-6 rounded-2xl w-full max-w-md shadow-2xl flex flex-col gap-4">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-white">コンテンツ表示の確認</h3>
+                            <h3 className="text-lg font-bold text-white">{t('コンテンツ表示の確認')}</h3>
                             <button
                                 onClick={() => setIsNsfwConfirmOpen(false)}
                                 className="text-slate-400 hover:text-white text-xl"
@@ -1910,7 +1924,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 onChange={(event) => setSkipNsfwConfirm(event.target.checked)}
                                 className="rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-cyan-500/50"
                             />
-                            <span>次回からこの表示をしない</span>
+                            <span>{t('次回からこの表示をしない')}</span>
                         </label>
                         <div className="flex gap-2 pt-2">
                             <button
@@ -1918,14 +1932,14 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 onClick={() => setIsNsfwConfirmOpen(false)}
                                 className="flex-1 px-4 py-2 rounded-lg bg-slate-800 text-slate-400 hover:bg-slate-700"
                             >
-                                キャンセル
+                                {t('キャンセル')}
                             </button>
                             <button
                                 type="button"
                                 onClick={handleConfirmNsfw}
                                 className="flex-1 px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-500 font-bold"
                             >
-                                同意して表示
+                                {t('同意して表示')}
                             </button>
                         </div>
                     </div>
@@ -1935,7 +1949,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                 <div className="fixed inset-0 z-[110] pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
                     <div className="bg-slate-900 border border-slate-700 p-6 rounded-2xl w-full max-w-md shadow-2xl flex flex-col gap-4">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-white">カードデータのImport</h3>
+                            <h3 className="text-lg font-bold text-white">{t('カードデータのImport')}</h3>
                             <button
                                 onClick={() => setPendingWordsImport(null)}
                                 className="text-slate-400 hover:text-white text-xl"
@@ -1944,12 +1958,12 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                             </button>
                         </div>
                         <div className="text-sm text-slate-300 leading-relaxed">
-                            Import方法を選択してください。
+                            {t('Import方法を選択してください。')}
                         </div>
                         <div className="text-xs text-slate-500 leading-relaxed">
-                            上書き: 既存のカードをImportデータで置き換えます。Importデータにないカードは削除されます。
+                            {t('上書き: 既存のカードをImportデータで置き換えます。Importデータにないカードは削除されます。')}
                             <br />
-                            追加: 既存のカードにないカードのみ追加します。
+                            {t('追加: 既存のカードにないカードのみ追加します。')}
                         </div>
                         <div className="flex gap-2 pt-2">
                             <button
@@ -1957,21 +1971,21 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 onClick={() => setPendingWordsImport(null)}
                                 className="flex-1 px-4 py-2 rounded-lg bg-slate-800 text-slate-400 hover:bg-slate-700"
                             >
-                                キャンセル
+                                {t('キャンセル')}
                             </button>
                             <button
                                 type="button"
                                 onClick={applyWordsOverwrite}
                                 className="flex-1 px-4 py-2 rounded-lg bg-slate-700 text-slate-100 hover:bg-slate-600 font-bold"
                             >
-                                上書き
+                                {t('上書き')}
                             </button>
                             <button
                                 type="button"
                                 onClick={applyWordsAdd}
                                 className="flex-1 px-4 py-2 rounded-lg bg-slate-800 text-rose-300 hover:bg-slate-700 hover:text-rose-200 font-bold border border-rose-500/40"
                             >
-                                追加
+                                {t('追加')}
                             </button>
                         </div>
                     </div>
@@ -1981,7 +1995,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                 <div className="fixed inset-0 z-[110] pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
                     <div className="bg-slate-900 border border-slate-700 p-6 rounded-2xl w-full max-w-5xl shadow-2xl flex flex-col gap-4 max-h-[90vh]">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-white">カードを選択</h3>
+                            <h3 className="text-lg font-bold text-white">{t('カードを選択')}</h3>
                             <button
                                 onClick={() => setIsWordExportPickerOpen(false)}
                                 className="text-slate-400 hover:text-white text-xl"
@@ -1991,10 +2005,10 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="text-xs text-slate-400">
-                                フォルダ選択: <span className="text-slate-200 font-bold">{selectedFolderExportIds.length}</span>
+                                {t('フォルダ選択:')} <span className="text-slate-200 font-bold">{selectedFolderExportIds.length}</span>
                                 {' '}・カード選択: <span className="text-slate-200 font-bold">{selectedWordExportIds.length}</span>
                                 {' '}・合計カード: <span className="text-cyan-300 font-bold">{totalSelectedWordCount}</span>
-                                {isRootSelectedForExport && <span className="ml-2 text-[10px] text-cyan-300">全カード選択中</span>}
+                                {isRootSelectedForExport && <span className="ml-2 text-[10px] text-cyan-300">{t('全カード選択中')}</span>}
                             </div>
                             <div className="flex gap-2">
                                 <button
@@ -2002,13 +2016,13 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     onClick={handleClearAllExportSelection}
                                     className="px-3 py-1.5 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                 >
-                                    全解除
+                                    {t('全解除')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (selectedFolderExportIds.length === 0 && selectedWordExportIds.length === 0) {
-                                            alert('Exportするカードを選択してください。');
+                                            alert(t('Exportするカードを選択してください。'));
                                             return;
                                         }
                                         handleExportSelectedWords();
@@ -2016,7 +2030,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     }}
                                     className="px-3 py-1.5 text-xs rounded bg-cyan-600 text-white hover:bg-cyan-500 font-bold"
                                 >
-                                    選択してExport
+                                    {t('選択してExport')}
                                 </button>
                             </div>
                         </div>
@@ -2108,14 +2122,14 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                             onClick={handleSelectAllVisibleWords}
                                             className="px-2 py-1 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                         >
-                                            表示中を全選択
+                                            {t('表示中を全選択')}
                                         </button>
                                         <button
                                             type="button"
                                             onClick={handleClearVisibleWords}
                                             className="px-2 py-1 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                         >
-                                            表示中を解除
+                                            {t('表示中を解除')}
                                         </button>
                                         {wordExportSearch && (
                                             <span className="text-[10px] text-slate-500">
@@ -2126,7 +2140,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 </div>
                                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-y-auto custom-scrollbar flex-1">
                                     {wordExportVisibleWords.length === 0 && (
-                                        <div className="text-xs text-slate-500">カードがありません。</div>
+                                        <div className="text-xs text-slate-500">{t('カードがありません。')}</div>
                                     )}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                                         {wordExportVisibleWords.map(word => {
@@ -2151,7 +2165,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                             <div className="text-[10px] text-slate-500">{getFolderPath(word.folderId)}</div>
                                                         )}
                                                         {isImplicit && (
-                                                            <div className="text-[10px] text-cyan-300 mt-1">フォルダ選択に含まれます</div>
+                                                            <div className="text-[10px] text-cyan-300 mt-1">{t('フォルダ選択に含まれます')}</div>
                                                         )}
                                                     </div>
                                                 </label>
@@ -2168,7 +2182,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                 <div className="fixed inset-0 z-[110] pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
                     <div className="bg-slate-900 border border-slate-700 p-6 rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col gap-4 max-h-[90vh]">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-white">お気に入りを選択</h3>
+                            <h3 className="text-lg font-bold text-white">{t('お気に入りを選択')}</h3>
                             <button
                                 onClick={() => setIsFavoriteExportPickerOpen(false)}
                                 className="text-slate-400 hover:text-white text-xl"
@@ -2178,7 +2192,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                         </div>
                         <div className="flex items-center justify-between gap-3">
                             <div className="text-xs text-slate-400">
-                                選択数: <span className="text-cyan-300 font-bold">{selectedFavoriteExportIds.length}</span>
+                                {t('選択数:')} <span className="text-cyan-300 font-bold">{selectedFavoriteExportIds.length}</span>
                             </div>
                             <div className="flex gap-2">
                                 <button
@@ -2186,20 +2200,20 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     onClick={() => setSelectedFavoriteExportIds(favoriteExportOptions.map(option => option.id))}
                                     className="px-3 py-1.5 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                 >
-                                    全選択
+                                    {t('全選択')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSelectedFavoriteExportIds([])}
                                     className="px-3 py-1.5 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                 >
-                                    解除
+                                    {t('解除')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (selectedFavoriteExportIds.length === 0) {
-                                            alert('Exportするお気に入りを選択してください。');
+                                            alert(t('Exportするお気に入りを選択してください。'));
                                             return;
                                         }
                                         handleExportSelectedFavorites();
@@ -2207,13 +2221,13 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     }}
                                     className="px-3 py-1.5 text-xs rounded bg-cyan-600 text-white hover:bg-cyan-500 font-bold"
                                 >
-                                    選択してExport
+                                    {t('選択してExport')}
                                 </button>
                             </div>
                         </div>
                         <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-y-auto custom-scrollbar">
                             {favoriteExportOptions.length === 0 && (
-                                <div className="text-xs text-slate-500">お気に入りがありません。</div>
+                                <div className="text-xs text-slate-500">{t('お気に入りがありません。')}</div>
                             )}
                             <div className="flex flex-col gap-2">
                                 {favoriteExportOptions.map(option => (
@@ -2236,7 +2250,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                 <div className="fixed inset-0 z-[110] pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
                     <div className="bg-slate-900 border border-slate-700 p-6 rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col gap-4 max-h-[90vh]">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-white">品質テンプレートを選択</h3>
+                            <h3 className="text-lg font-bold text-white">{t('品質テンプレートを選択')}</h3>
                             <button
                                 onClick={() => setIsQualityExportPickerOpen(false)}
                                 className="text-slate-400 hover:text-white text-xl"
@@ -2246,7 +2260,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                         </div>
                         <div className="flex items-center justify-between gap-3">
                             <div className="text-xs text-slate-400">
-                                選択数: <span className="text-cyan-300 font-bold">{selectedQualityExportIds.length}</span>
+                                {t('選択数:')} <span className="text-cyan-300 font-bold">{selectedQualityExportIds.length}</span>
                             </div>
                             <div className="flex gap-2">
                                 <button
@@ -2254,20 +2268,20 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     onClick={() => setSelectedQualityExportIds(qualityExportOptions.map(option => option.id))}
                                     className="px-3 py-1.5 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                 >
-                                    全選択
+                                    {t('全選択')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSelectedQualityExportIds([])}
                                     className="px-3 py-1.5 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                 >
-                                    解除
+                                    {t('解除')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (selectedQualityExportIds.length === 0) {
-                                            alert('Exportする品質テンプレートを選択してください。');
+                                            alert(t('Exportする品質テンプレートを選択してください。'));
                                             return;
                                         }
                                         handleExportSelectedQuality();
@@ -2275,13 +2289,13 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     }}
                                     className="px-3 py-1.5 text-xs rounded bg-cyan-600 text-white hover:bg-cyan-500 font-bold"
                                 >
-                                    選択してExport
+                                    {t('選択してExport')}
                                 </button>
                             </div>
                         </div>
                         <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-y-auto custom-scrollbar">
                             {qualityExportOptions.length === 0 && (
-                                <div className="text-xs text-slate-500">品質テンプレートがありません。</div>
+                                <div className="text-xs text-slate-500">{t('品質テンプレートがありません。')}</div>
                             )}
                             <div className="flex flex-col gap-2">
                                 {qualityExportOptions.map(option => (
@@ -2304,7 +2318,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                 <div className="fixed inset-0 z-[110] pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
                     <div className="bg-slate-900 border border-slate-700 p-6 rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col gap-4 max-h-[90vh]">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-white">装飾テンプレートを選択</h3>
+                            <h3 className="text-lg font-bold text-white">{t('装飾テンプレートを選択')}</h3>
                             <button
                                 onClick={() => setIsTemplateExportPickerOpen(false)}
                                 className="text-slate-400 hover:text-white text-xl"
@@ -2314,7 +2328,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                         </div>
                         <div className="flex items-center justify-between gap-3">
                             <div className="text-xs text-slate-400">
-                                選択数: <span className="text-cyan-300 font-bold">{selectedTemplateExportIds.length}</span>
+                                {t('選択数:')} <span className="text-cyan-300 font-bold">{selectedTemplateExportIds.length}</span>
                             </div>
                             <div className="flex gap-2">
                                 <button
@@ -2322,20 +2336,20 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     onClick={() => setSelectedTemplateExportIds(templateExportOptions.map(option => option.id))}
                                     className="px-3 py-1.5 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                 >
-                                    全選択
+                                    {t('全選択')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSelectedTemplateExportIds([])}
                                     className="px-3 py-1.5 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                 >
-                                    解除
+                                    {t('解除')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (selectedTemplateExportIds.length === 0) {
-                                            alert('Exportする装飾を選択してください。');
+                                            alert(t('Exportする装飾を選択してください。'));
                                             return;
                                         }
                                         handleExportSelectedTemplates();
@@ -2343,13 +2357,13 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     }}
                                     className="px-3 py-1.5 text-xs rounded bg-cyan-600 text-white hover:bg-cyan-500 font-bold"
                                 >
-                                    選択してExport
+                                    {t('選択してExport')}
                                 </button>
                             </div>
                         </div>
                         <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-y-auto custom-scrollbar">
                             {templateExportOptions.length === 0 && (
-                                <div className="text-xs text-slate-500">装飾がありません。</div>
+                                <div className="text-xs text-slate-500">{t('装飾がありません。')}</div>
                             )}
                             <div className="flex flex-col gap-2">
                                 {templateExportOptions.map(option => (
@@ -2372,7 +2386,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                 <div className="fixed inset-0 z-[110] pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
                     <div className="bg-slate-900 border border-slate-700 p-6 rounded-2xl w-full max-w-5xl shadow-2xl flex flex-col gap-4 max-h-[90vh]">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-white">デッキを選択</h3>
+                            <h3 className="text-lg font-bold text-white">{t('デッキを選択')}</h3>
                             <button
                                 onClick={() => setIsCardExportPickerOpen(false)}
                                 className="text-slate-400 hover:text-white text-xl"
@@ -2382,10 +2396,10 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="text-xs text-slate-400">
-                                フォルダ選択: <span className="text-slate-200 font-bold">{selectedCardFolderExportIds.length}</span>
+                                {t('フォルダ選択:')} <span className="text-slate-200 font-bold">{selectedCardFolderExportIds.length}</span>
                                 {' '}・デッキ選択: <span className="text-slate-200 font-bold">{selectedCardExportIds.length}</span>
                                 {' '}・合計デッキ: <span className="text-cyan-300 font-bold">{totalSelectedCardCount}</span>
-                                {isRootSelectedForCardExport && <span className="ml-2 text-[10px] text-cyan-300">全デッキ選択中</span>}
+                                {isRootSelectedForCardExport && <span className="ml-2 text-[10px] text-cyan-300">{t('全デッキ選択中')}</span>}
                             </div>
                             <div className="flex gap-2">
                                 <button
@@ -2393,13 +2407,13 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     onClick={handleClearAllCardExportSelection}
                                     className="px-3 py-1.5 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                 >
-                                    全解除
+                                    {t('全解除')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => {
                                         if (selectedCardFolderExportIds.length === 0 && selectedCardExportIds.length === 0) {
-                                            alert('Exportするデッキを選択してください。');
+                                            alert(t('Exportするデッキを選択してください。'));
                                             return;
                                         }
                                         handleExportSelectedCards();
@@ -2407,7 +2421,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     }}
                                     className="px-3 py-1.5 text-xs rounded bg-cyan-600 text-white hover:bg-cyan-500 font-bold"
                                 >
-                                    選択してExport
+                                    {t('選択してExport')}
                                 </button>
                             </div>
                         </div>
@@ -2502,14 +2516,14 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                             onClick={handleSelectAllVisibleCards}
                                             className="px-2 py-1 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                         >
-                                            表示中を全選択
+                                            {t('表示中を全選択')}
                                         </button>
                                         <button
                                             type="button"
                                             onClick={handleClearVisibleCards}
                                             className="px-2 py-1 text-xs rounded bg-slate-800 text-slate-300 hover:bg-slate-700"
                                         >
-                                            表示中を解除
+                                            {t('表示中を解除')}
                                         </button>
                                         {cardExportSearch && (
                                             <span className="text-[10px] text-slate-500">
@@ -2520,7 +2534,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 </div>
                                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-y-auto custom-scrollbar flex-1">
                                     {cardExportVisibleCards.length === 0 && (
-                                        <div className="text-xs text-slate-500">デッキがありません。</div>
+                                        <div className="text-xs text-slate-500">{t('デッキがありません。')}</div>
                                     )}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                                         {cardExportVisibleCards.map(card => {
@@ -2544,7 +2558,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                                             <div className="text-[10px] text-slate-500">{getFolderPath(card.folderId)}</div>
                                                         )}
                                                         {isImplicit && (
-                                                            <div className="text-[10px] text-cyan-300 mt-1">フォルダ選択に含まれます</div>
+                                                            <div className="text-[10px] text-cyan-300 mt-1">{t('フォルダ選択に含まれます')}</div>
                                                         )}
                                                     </div>
                                                 </label>
@@ -2561,7 +2575,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                 <div className="fixed inset-0 z-[110] pointer-events-auto flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
                     <div className="bg-slate-900 border border-slate-700 p-6 rounded-2xl w-full max-w-md shadow-2xl flex flex-col gap-4">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-white">初期化・消去の確認</h3>
+                            <h3 className="text-lg font-bold text-white">{t('初期化・消去の確認')}</h3>
                             <button
                                 onClick={() => setResetAction(null)}
                                 className="text-slate-400 hover:text-white text-xl"
@@ -2570,7 +2584,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                             </button>
                         </div>
                         <div className="text-sm text-slate-300 leading-relaxed">
-                            この操作は取り消せません。編集データがある場合は事前に保存することを推奨します。
+                            {t('この操作は取り消せません。編集データがある場合は事前に保存することを推奨します。')}
                         </div>
                         <div className="text-xs text-slate-500 leading-relaxed">
                             {resetAction === 'resetWords' && 'カードの初期化を行います。'}
@@ -2584,7 +2598,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 onChange={(event) => setResetConfirmed(event.target.checked)}
                                 className="rounded bg-slate-800 border-slate-600 text-rose-500 focus:ring-rose-500/50"
                             />
-                            <span>内容を確認しました</span>
+                            <span>{t('内容を確認しました')}</span>
                         </label>
                         <div className="flex gap-2 pt-2">
                             <button
@@ -2592,7 +2606,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                 onClick={() => setResetAction(null)}
                                 className="flex-1 px-4 py-2 rounded-lg bg-slate-800 text-slate-400 hover:bg-slate-700"
                             >
-                                キャンセル
+                                {t('キャンセル')}
                             </button>
                             <button
                                 type="button"
@@ -2603,7 +2617,7 @@ const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isO
                                     : 'bg-slate-800 text-slate-500 cursor-not-allowed'
                                     }`}
                             >
-                                実行
+                                {t('実行')}
                             </button>
                         </div>
                     </div>
